@@ -2,6 +2,6 @@
 const SKEY=location.hash.slice(1).split("&")[0];
 const raw=k=>Uint8Array.from(atob(k.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
 const ck=(async()=>crypto.subtle.importKey("raw",raw(SKEY),"AES-GCM",false,["decrypt"]))();
-async function dec(n){const k=await ck,x=await fetch("a/"+n+".bin");if(!x.ok)throw 0;const b=new Uint8Array(await x.arrayBuffer());return crypto.subtle.decrypt({name:"AES-GCM",iv:b.subarray(0,12)},k,b.subarray(12))}
+async function dec(n){const k=await ck,x=await fetch("a/"+n+".bin",{cache:"no-cache"});if(!x.ok)throw 0;const b=new Uint8Array(await x.arrayBuffer());return crypto.subtle.decrypt({name:"AES-GCM",iv:b.subarray(0,12)},k,b.subarray(12))}
 dec("page").then(b=>{const d=new DOMParser().parseFromString(new TextDecoder().decode(b),"text/html");const js=d.querySelector("script").textContent;d.querySelectorAll("script").forEach(x=>x.remove());document.title=d.title;d.querySelectorAll("style").forEach(x=>document.head.append(x));document.body.innerHTML=d.body.innerHTML;const e=document.createElement("script");e.textContent=js;document.body.append(e)}).catch(()=>{document.getElementById("w").textContent="This page needs the full link. Ask the person who sent it."});
 </script></body></html>
